@@ -46,7 +46,8 @@ export default function App() {
 
   // La vista activa se refleja en el hash (#resultados, #historico, #avales, #listas)
   // para poder enlazar cada pestaña directamente, p. ej. desde la web del partido.
-  // Sin hash se abre Avales 29-N, que es lo prioritario ahora.
+  // Sin hash se abre Resultados electorales. Avales y listas del 29-N quedan
+  // fuera de la portada, accesibles desde el pie o con #avales / #listas.
   function cambiarVista(v: Vista) {
     setVista(v);
     history.replaceState(null, "", `#${v === "exploracion" ? "resultados" : v}`);
@@ -247,18 +248,6 @@ export default function App() {
 
       <nav className="pestanas">
         <button
-          className={`pestana pestana--avales ${vista === "avales" ? "activa" : ""}`}
-          onClick={() => cambiarVista("avales")}
-        >
-          Avales 29-N
-        </button>
-        <button
-          className={`pestana pestana--listas ${vista === "listas" ? "activa" : ""}`}
-          onClick={() => cambiarVista("listas")}
-        >
-          Listas y calendario 29-N
-        </button>
-        <button
           className={`pestana ${vista === "exploracion" ? "activa" : ""}`}
           onClick={() => cambiarVista("exploracion")}
         >
@@ -270,6 +259,22 @@ export default function App() {
         >
           Histórico
         </button>
+        {(vista === "avales" || vista === "listas") && (
+          <>
+            <button
+              className={`pestana pestana--avales ${vista === "avales" ? "activa" : ""}`}
+              onClick={() => cambiarVista("avales")}
+            >
+              Avales 29-N
+            </button>
+            <button
+              className={`pestana pestana--listas ${vista === "listas" ? "activa" : ""}`}
+              onClick={() => cambiarVista("listas")}
+            >
+              Listas y calendario 29-N
+            </button>
+          </>
+        )}
       </nav>
 
       {error && <div className="error">⚠ {error}</div>}
@@ -357,7 +362,12 @@ export default function App() {
       )}
 
       <footer className="pie">
-        Datos oficiales procesados · M+J. Código abierto en el repositorio.
+        <span>Datos oficiales procesados · M+J. Código abierto en el repositorio.</span>
+        {vista !== "avales" && vista !== "listas" && (
+          <button className="pie__archivo" onClick={() => cambiarVista("avales")}>
+            Avales y calendario 29-N (archivo)
+          </button>
+        )}
       </footer>
     </div>
   );
@@ -365,8 +375,7 @@ export default function App() {
 
 function vistaDesdeHash(): Vista {
   const h = location.hash.replace("#", "");
-  if (h === "resultados" || h === "exploracion") return "exploracion";
-  return h === "historico" || h === "listas" ? h : "avales";
+  return h === "historico" || h === "avales" || h === "listas" ? h : "exploracion";
 }
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
