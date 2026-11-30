@@ -7,10 +7,13 @@ name: Actualizar avales
 #
 # La hoja se descarga con su enlace público: si alguien le quita el acceso por
 # enlace, el job falla y la web conserva las últimas cifras buenas.
+#
+# Desactivado tras la proclamación del 2-nov: ya no se ejecuta cada día. Se
+# conserva para lanzarlo a mano (Actions → «Actualizar avales» → Run workflow).
+# Para reactivarlo a diario, vuelve a añadir:
+#   schedule:
+#     - cron: "23 6 * * *"
 on:
-  schedule:
-    # 06:23 UTC = 08:23 en Madrid hasta el 25-oct (07:23 después del cambio de hora).
-    - cron: "23 6 * * *"
   workflow_dispatch:
 
 permissions:
